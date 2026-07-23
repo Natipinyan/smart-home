@@ -1,0 +1,24 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    container_name: mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - /DATA/AppData/mosquitto/config:/mosquitto/config
+      - /DATA/AppData/mosquitto/data:/mosquitto/data
+      - /DATA/AppData/mosquitto/log:/mosquitto/log
+
+  zigbee2mqtt:
+    image: koenkk/zigbee2mqtt:latest
+    container_name: zigbee2mqtt
+    restart: unless-stopped
+    ports:
+      - "8099:8080"
+    volumes:
+      - /DATA/AppData/zigbee2mqtt:/app/data
+    environment:
+      - TZ=Asia/Jerusalem
+    depends_on:
+      - mosquitto

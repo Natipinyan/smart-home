@@ -1,0 +1,8 @@
+*.log
+*.db
+*.db-shm
+*.db-wal
+__pycache__/
+.storage/
+deps/
+tts/
