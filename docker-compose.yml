@@ -1,4 +1,27 @@
 services:
+  app:
+    build: ./app
+    container_name: home-dashboard
+    restart: always
+    env_file: .env
+    environment:
+      - NODE_ENV=production
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3201/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.7.2
+    restart: always
+    command: tunnel run
+    env_file: .env
+    depends_on:
+      app:
+        condition: service_healthy
+
   mosquitto:
     image: eclipse-mosquitto:latest
     container_name: mosquitto
