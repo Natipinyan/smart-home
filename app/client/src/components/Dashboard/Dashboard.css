@@ -376,6 +376,73 @@
   color: var(--text);
 }
 
+.light-icon {
+  background: rgba(250, 204, 21, 0.12);
+  border: 1px solid rgba(250, 204, 21, 0.2);
+}
+
+.lights-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.light-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--card-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  transition: all 0.15s;
+  cursor: pointer;
+}
+
+.light-btn-icon {
+  font-size: 20px;
+}
+
+.light-btn-label {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.light-btn-state {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.light-on {
+  background: rgba(250, 204, 21, 0.1);
+  border-color: rgba(250, 204, 21, 0.3);
+}
+
+.light-on .light-btn-state {
+  background: rgba(250, 204, 21, 0.15);
+  color: #facc15;
+}
+
+.light-off .light-btn-state {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+}
+
+.light-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(250, 204, 21, 0.4);
+}
+
+.light-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 @media (max-width: 640px) {
   .dash-header { padding: 16px 20px; }
   .dash-main { padding: 24px 20px; }

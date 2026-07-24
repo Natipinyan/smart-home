@@ -55,4 +55,32 @@ router.post("/tv/media/:action", authenticateToken, async (req, res) => {
   }
 });
 
+router.get("/switch/:entity", authenticateToken, async (req, res) => {
+  try {
+    const { data } = await axios.get(
+      `${process.env.HA_URL}/api/states/switch.${req.params.entity}`,
+      { headers: haHeaders() }
+    );
+    res.json({ state: data.state });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.post("/switch/:entity/:action", authenticateToken, async (req, res) => {
+  try {
+    const { action, entity } = req.params;
+    if (!["turn_on", "turn_off", "toggle"].includes(action))
+      return res.status(400).json({ success: false });
+    await axios.post(
+      `${process.env.HA_URL}/api/services/switch/${action}`,
+      { entity_id: `switch.${entity}` },
+      { headers: haHeaders() }
+    );
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 module.exports = router;

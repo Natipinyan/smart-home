@@ -2,6 +2,7 @@ import React from "react";
 import { useAuth } from "../../context/AuthContext";
 import ACControl from "./ACControl";
 import TVControl from "./TVControl";
+import LightControl from "./LightControl";
 import "./Dashboard.css";
 
 export default function Dashboard() {
@@ -27,6 +28,7 @@ export default function Dashboard() {
         <div className="cards-grid">
           <ACControl />
           <TVControl />
+          <LightControl />
         </div>
       </main>
     </div>
