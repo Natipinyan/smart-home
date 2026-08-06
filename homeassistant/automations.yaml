@@ -1,0 +1,64 @@
+- id: arrival_lights
+  alias: "הדלקת תאורה בהגעה הביתה"
+  trigger:
+    - platform: zone
+      entity_id: device_tracker.my_phone
+      zone: zone.home
+      event: enter
+  action:
+    - service: switch.turn_on
+      target:
+        entity_id:
+          - switch.light_switch_l2
+          - switch.light_switch_l3
+    - service: notify.mobile_app_my_phone
+      data:
+        message: "💡 תאורה חיצונית ומטבח הודלקו"
+    - wait_for_trigger:
+        - platform: state
+          entity_id: sensor.my_phone_wi_fi_connection
+          to: "MyHomeWifi"
+      timeout: "00:05:00"
+      continue_on_timeout: true
+    - if:
+        - condition: template
+          value_template: "{{ wait.trigger is none }}"
+      then:
+        - service: switch.turn_off
+          target:
+            entity_id:
+              - switch.light_switch_l2
+              - switch.light_switch_l3
+        - service: notify.mobile_app_my_phone
+          data:
+            message: "💡 תאורה כובתה — לא זוהה חיבור WiFi"
+  mode: single
+
+- id: arrival_ac
+  alias: "הדלקת מזגן בהגעה הביתה"
+  trigger:
+    - platform: zone
+      entity_id: device_tracker.my_phone
+      zone: zone.near_home
+      event: enter
+  action:
+    - service: script.ac_on
+    - service: script.ac_set_23
+    - service: notify.mobile_app_my_phone
+      data:
+        message: "❄️ מזגן הודלק על 23° — בדרך הביתה"
+    - wait_for_trigger:
+        - platform: state
+          entity_id: sensor.my_phone_wi_fi_connection
+          to: "MyHomeWifi"
+      timeout: "00:05:00"
+      continue_on_timeout: true
+    - if:
+        - condition: template
+          value_template: "{{ wait.trigger is none }}"
+      then:
+        - service: script.ac_off
+        - service: notify.mobile_app_my_phone
+          data:
+            message: "❄️ מזגן כובה — לא זוהה חיבור WiFi"
+  mode: single

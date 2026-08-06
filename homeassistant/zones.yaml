@@ -1,0 +1,5 @@
+- name: near_home
+  latitude: 0.0
+  longitude: 0.0
+  radius: 1500
+  icon: mdi:car
