@@ -1,11 +1,36 @@
 const express = require("express");
 const router = express.Router();
 const axios = require("axios");
+const fs = require("fs");
+const path = require("path");
 const { authenticateToken } = require("../middleware/auth");
 
 const haHeaders = () => ({
   Authorization: `Bearer ${process.env.HA_TOKEN}`,
   "Content-Type": "application/json",
+});
+
+const STATE_FILE = path.join(__dirname, "../device-state.json");
+
+const readState = () => {
+  try { return JSON.parse(fs.readFileSync(STATE_FILE, "utf8")); }
+  catch { return { ac: null, tv: null }; }
+};
+
+const writeState = (update) => {
+  const state = { ...readState(), ...update };
+  fs.writeFileSync(STATE_FILE, JSON.stringify(state));
+};
+
+const STATE_MAP = {
+  ac_on: { ac: "on" },
+  ac_off: { ac: "off" },
+  tv_power: { tv: "on" },
+  tv_off: { tv: "off" },
+};
+
+router.get("/device-state", authenticateToken, (req, res) => {
+  res.json(readState());
 });
 
 router.post("/script/:name", authenticateToken, async (req, res) => {
@@ -15,6 +40,7 @@ router.post("/script/:name", authenticateToken, async (req, res) => {
       { entity_id: `script.${req.params.name}` },
       { headers: haHeaders() }
     );
+    if (STATE_MAP[req.params.name]) writeState(STATE_MAP[req.params.name]);
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

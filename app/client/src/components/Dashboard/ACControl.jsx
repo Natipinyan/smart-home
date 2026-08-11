@@ -1,14 +1,21 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
 
 const TEMPS = [18, 19, 20, 21, 22, 23, 24];
 const FAN_SPEEDS = [1, 2, 3, 4, 5];
 
 export default function ACControl() {
+  const [acState, setAcState] = useState(null); // null | "on" | "off"
   const [activeTemp, setActiveTemp] = useState(null);
   const [activeFan, setActiveFan] = useState(null);
   const [loading, setLoading] = useState("");
   const [feedback, setFeedback] = useState("");
+
+  useEffect(() => {
+    axios.get("/api/ha/device-state", { withCredentials: true })
+      .then(({ data }) => { if (data.ac) setAcState(data.ac); })
+      .catch(() => {});
+  }, []);
 
   const run = async (scriptName, label) => {
     setLoading(scriptName);
@@ -25,15 +32,23 @@ export default function ACControl() {
     }
   };
 
+  const handleOn = () => { setAcState("on"); run("ac_on", "AC On"); };
+  const handleOff = () => { setAcState("off"); run("ac_off", "AC Off"); };
+
   const handleTemp = (temp) => {
     setActiveTemp(temp);
+    setAcState("on");
     run(`ac_set_${temp}`, `${temp}°C`);
   };
 
   const handleFan = (speed) => {
     setActiveFan(speed);
+    setAcState("on");
     run(`fan_speed_${speed}`, `Fan ${speed}`);
   };
+
+  const statusClass = acState === "on" ? "status-on" : acState === "off" ? "status-off" : "status-unknown";
+  const statusLabel = acState === "on" ? "On" : acState === "off" ? "Off" : "—";
 
   return (
     <div className="card ac-card">
@@ -43,39 +58,56 @@ export default function ACControl() {
           <div className="card-title">Air Conditioner</div>
           <div className="card-sub">Living Room</div>
         </div>
-        {feedback && <div className="feedback">{feedback}</div>}
+        {feedback
+          ? <div className="feedback">{feedback}</div>
+          : <div className={`device-status ${statusClass}`}>{statusLabel}</div>
+        }
       </div>
 
       <div className="section-label">Power</div>
       <div className="btn-row">
         <button
           className={`action-btn on-btn ${loading === "ac_on" ? "busy" : ""}`}
-          onClick={() => run("ac_on", "AC On")}
+          onClick={handleOn}
           disabled={!!loading}
         >
-          <span>⏻</span> On
+          On
         </button>
         <button
           className={`action-btn off-btn ${loading === "ac_off" ? "busy" : ""}`}
-          onClick={() => run("ac_off", "AC Off")}
+          onClick={handleOff}
           disabled={!!loading}
         >
-          <span>⏻</span> Off
+          Off
         </button>
       </div>
 
       <div className="section-label">Temperature</div>
       <div className="temp-row">
-        {TEMPS.map((t) => (
-          <button
-            key={t}
-            className={`temp-btn ${activeTemp === t ? "active" : ""} ${loading === `ac_set_${t}` ? "busy" : ""}`}
-            onClick={() => handleTemp(t)}
-            disabled={!!loading}
-          >
-            {t}°
-          </button>
-        ))}
+        <div className="temp-row-top">
+          {TEMPS.slice(0, 4).map((t) => (
+            <button
+              key={t}
+              className={`temp-btn ${activeTemp === t ? "active" : ""} ${loading === `ac_set_${t}` ? "busy" : ""}`}
+              onClick={() => handleTemp(t)}
+              disabled={!!loading}
+            >
+              {t}°
+            </button>
+          ))}
+        </div>
+        <div className="temp-row-bottom">
+          {TEMPS.slice(4).map((t) => (
+            <button
+              key={t}
+              className={`temp-btn ${activeTemp === t ? "active" : ""} ${loading === `ac_set_${t}` ? "busy" : ""}`}
+              onClick={() => handleTemp(t)}
+              disabled={!!loading}
+            >
+              {t}°
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="section-label">Fan Speed</div>

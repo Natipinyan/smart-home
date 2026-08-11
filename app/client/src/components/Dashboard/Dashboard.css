@@ -74,9 +74,9 @@
 
 .cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 20px;
-  max-width: 900px;
+  max-width: 1200px;
 }
 
 /* Card base */
@@ -220,8 +220,25 @@
 /* Temperature */
 .temp-row {
   display: flex;
+  flex-direction: column;
   gap: 8px;
-  flex-wrap: wrap;
+}
+
+.temp-row-top {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.temp-row-bottom {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.temp-row-bottom .temp-btn {
+  padding: 13px 6px;
+  font-size: 15px;
 }
 
 .temp-btn {
@@ -257,15 +274,15 @@
 
 /* Fan speed */
 .fan-row {
-  display: flex;
-  gap: 10px;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }
 
 .fan-btn {
-  width: 44px;
+  width: 100%;
   height: 44px;
-  border-radius: 50%;
+  border-radius: 12px;
   font-size: 14px;
   font-weight: 700;
   background: rgba(255, 255, 255, 0.04);
@@ -292,7 +309,6 @@
 
 .fan-auto {
   font-size: 18px;
-  margin-left: 4px;
 }
 
 .fan-btn:disabled {
@@ -442,6 +458,50 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* Device status badge */
+.device-status {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.device-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-on {
+  background: rgba(74, 222, 128, 0.1);
+  border: 1px solid rgba(74, 222, 128, 0.2);
+  color: var(--success);
+}
+
+.status-on::before { background: var(--success); }
+
+.status-off {
+  background: rgba(248, 113, 113, 0.08);
+  border: 1px solid rgba(248, 113, 113, 0.15);
+  color: var(--danger);
+}
+
+.status-off::before { background: var(--danger); }
+
+.status-unknown {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--card-border);
+  color: var(--text-muted);
+}
+
+.status-unknown::before { background: var(--text-muted); opacity: 0.5; }
 
 @media (max-width: 640px) {
   .dash-header { padding: 16px 20px; }
