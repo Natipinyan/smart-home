@@ -18,6 +18,7 @@
                   - switch.light_switch_l1
                   - switch.light_switch_l3
             - service: script.ac_on
+            - delay: "00:00:03"
             - service: script.fan_speed_4
             - service: notify.mobile_app_my_phone
               data:
@@ -30,6 +31,7 @@
               - switch.light_switch_l2
               - switch.light_switch_l3
         - service: script.ac_on
+        - delay: "00:00:03"
         - service: script.ac_set_24
         - service: notify.mobile_app_my_phone
           data:
