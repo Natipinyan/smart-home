@@ -12,3 +12,11 @@ node_modules/
 app/client/dist/
 .claude/
 .idea/
+
+# Home Assistant runtime / private data
+*.log.*
+*.pem
+homeassistant/.cloud/
+homeassistant/.cache/
+homeassistant/.ha_run.lock
+homeassistant/backups/

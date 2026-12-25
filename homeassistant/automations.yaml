@@ -56,4 +56,12 @@
         - service: notify.mobile_app_my_phone
           data:
             message: "No WiFi after 15 min — lights and AC turned off"
+      else:
+        - condition: sun
+          after: sunset
+          before: sunrise
+        - delay: "00:03:00"
+        - service: switch.turn_off
+          target:
+            entity_id: switch.light_switch_l2
   mode: single
