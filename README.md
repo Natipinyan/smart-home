@@ -1,4 +1,4 @@
-# homelab
+# smart-home
 
 One Docker Compose stack for a smart home:
 
