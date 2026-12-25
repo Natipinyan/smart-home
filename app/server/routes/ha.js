@@ -10,6 +10,20 @@ const haHeaders = () => ({
   "Content-Type": "application/json",
 });
 
+const TV_REMOTE = process.env.HA_TV_REMOTE;
+const TV_MEDIA_PLAYER = process.env.HA_TV_MEDIA_PLAYER;
+
+// LIGHTS="entity:Label:icon,entity:Label:icon" (entity = switch id without "switch.")
+const LIGHTS = (process.env.LIGHTS || "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean)
+  .map((s) => {
+    const [entity, label, icon] = s.split(":");
+    return { entity, label: label || entity, icon: icon || "💡" };
+  });
+const isLight = (entity) => LIGHTS.some((l) => l.entity === entity);
+
 const STATE_FILE = path.join(__dirname, "../device-state.json");
 
 const readState = () => {
@@ -28,6 +42,10 @@ const STATE_MAP = {
   tv_power: { tv: "on" },
   tv_off: { tv: "off" },
 };
+
+router.get("/lights", authenticateToken, (req, res) => {
+  res.json(LIGHTS);
+});
 
 router.get("/device-state", authenticateToken, (req, res) => {
   res.json(readState());
@@ -51,7 +69,7 @@ router.post("/tv/key/:key", authenticateToken, async (req, res) => {
   try {
     await axios.post(
       `${process.env.HA_URL}/api/services/remote/send_command`,
-      { entity_id: "remote.my_tv", command: req.params.key },
+      { entity_id: TV_REMOTE, command: req.params.key },
       { headers: haHeaders() }
     );
     res.json({ success: true });
@@ -72,7 +90,7 @@ router.post("/tv/media/:action", authenticateToken, async (req, res) => {
     if (!service) return res.status(400).json({ success: false });
     await axios.post(
       `${process.env.HA_URL}/api/services/media_player/${service}`,
-      { entity_id: "media_player.my_tv" },
+      { entity_id: TV_MEDIA_PLAYER },
       { headers: haHeaders() }
     );
     res.json({ success: true });
@@ -82,6 +100,7 @@ router.post("/tv/media/:action", authenticateToken, async (req, res) => {
 });
 
 router.get("/switch/:entity", authenticateToken, async (req, res) => {
+  if (!isLight(req.params.entity)) return res.status(404).json({ success: false });
   try {
     const { data } = await axios.get(
       `${process.env.HA_URL}/api/states/switch.${req.params.entity}`,
@@ -96,7 +115,7 @@ router.get("/switch/:entity", authenticateToken, async (req, res) => {
 router.post("/switch/:entity/:action", authenticateToken, async (req, res) => {
   try {
     const { action, entity } = req.params;
-    if (!["turn_on", "turn_off", "toggle"].includes(action))
+    if (!isLight(entity) || !["turn_on", "turn_off", "toggle"].includes(action))
       return res.status(400).json({ success: false });
     await axios.post(
       `${process.env.HA_URL}/api/services/switch/${action}`,

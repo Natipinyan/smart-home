@@ -1,18 +1,18 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 
-const LIGHTS = [
-  { entity: "light_switch_l1", label: "Bedroom", icon: "🛏️" },
-  { entity: "light_switch_l2", label: "Outdoor", icon: "🌿" },
-  { entity: "light_switch_l3", label: "Kitchen", icon: "🍳" },
-];
-
 export default function LightControl() {
-  const [states, setStates] = useState({ light_switch_l1: null, light_switch_l2: null, light_switch_l3: null });
+  const [lights, setLights] = useState([]);
+  const [states, setStates] = useState({});
   const [loading, setLoading] = useState("");
 
   useEffect(() => {
-    LIGHTS.forEach(({ entity }) => fetchState(entity));
+    axios.get("/api/ha/lights", { withCredentials: true })
+      .then(({ data }) => {
+        setLights(data);
+        data.forEach(({ entity }) => fetchState(entity));
+      })
+      .catch(() => {});
   }, []);
 
   const fetchState = async (entity) => {
@@ -44,7 +44,7 @@ export default function LightControl() {
       </div>
 
       <div className="lights-grid">
-        {LIGHTS.map(({ entity, label, icon }) => {
+        {lights.map(({ entity, label, icon }) => {
           const isOn = states[entity] === "on";
           const busy = loading === entity;
           return (
@@ -52,11 +52,11 @@ export default function LightControl() {
               key={entity}
               className={`light-btn ${isOn ? "light-on" : "light-off"} ${busy ? "busy" : ""}`}
               onClick={() => toggle(entity)}
-              disabled={busy || states[entity] === null}
+              disabled={busy || states[entity] == null}
             >
               <span className="light-btn-icon">{icon}</span>
               <span className="light-btn-label">{label}</span>
-              <span className="light-btn-state">{states[entity] === null ? "..." : isOn ? "On" : "Off"}</span>
+              <span className="light-btn-state">{states[entity] == null ? "..." : isOn ? "On" : "Off"}</span>
             </button>
           );
         })}

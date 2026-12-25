@@ -10,7 +10,7 @@ const isProd = process.env.NODE_ENV === "production";
 
 if (!isProd) {
   app.use(cors({
-    origin: ["http://localhost:3200", "http://192.168.1.23:3200"],
+    origin: (process.env.DEV_CORS_ORIGINS || "http://localhost:3200").split(",").map((o) => o.trim()),
     credentials: true,
   }));
 }

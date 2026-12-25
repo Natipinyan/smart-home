@@ -6,8 +6,18 @@ services:
     network_mode: host
     volumes:
       - ./homeassistant:/config
+    # Only the values Home Assistant's YAML reads via !env_var
     environment:
-      - TZ=Asia/Jerusalem
+      - TZ=${TZ}
+      - HA_PUBLIC_URL=${HA_PUBLIC_URL}
+      - HOME_ZONE_LATITUDE=${HOME_ZONE_LATITUDE}
+      - HOME_ZONE_LONGITUDE=${HOME_ZONE_LONGITUDE}
+      - HOME_ZONE_RADIUS=${HOME_ZONE_RADIUS}
+      - HOME_WIFI_SSID=${HOME_WIFI_SSID}
+      - PHONE_DEVICE_TRACKER=${PHONE_DEVICE_TRACKER}
+      - PHONE_NOTIFY_SERVICE=${PHONE_NOTIFY_SERVICE}
+      - PHONE_WIFI_SENSOR=${PHONE_WIFI_SENSOR}
+      - IR_BLASTER_TOPIC=${IR_BLASTER_TOPIC}
     labels:
       - autoheal=true
     healthcheck:
@@ -56,9 +66,9 @@ services:
     ports:
       - "1883:1883"
     volumes:
-      - /DATA/AppData/mosquitto/config:/mosquitto/config
-      - /DATA/AppData/mosquitto/data:/mosquitto/data
-      - /DATA/AppData/mosquitto/log:/mosquitto/log
+      - ${DATA_DIR}/mosquitto/config:/mosquitto/config
+      - ${DATA_DIR}/mosquitto/data:/mosquitto/data
+      - ${DATA_DIR}/mosquitto/log:/mosquitto/log
 
   zigbee2mqtt:
     image: koenkk/zigbee2mqtt:latest
@@ -67,9 +77,9 @@ services:
     ports:
       - "8099:8080"
     volumes:
-      - /DATA/AppData/zigbee2mqtt:/app/data
+      - ${DATA_DIR}/zigbee2mqtt:/app/data
     environment:
-      - TZ=Asia/Jerusalem
+      - TZ=${TZ}
     depends_on:
       - mosquitto
 
@@ -82,6 +92,6 @@ services:
       - AUTOHEAL_INTERVAL=30
       - AUTOHEAL_START_PERIOD=300
       - AUTOHEAL_DEFAULT_STOP_TIMEOUT=30
-      - TZ=Asia/Jerusalem
+      - TZ=${TZ}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock

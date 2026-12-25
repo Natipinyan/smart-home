@@ -8,7 +8,7 @@ http:
     - 172.16.0.0/12
     - 10.0.0.0/8
   cors_allowed_origins:
-    - https://homeassistant.example.com
+    - !env_var HA_PUBLIC_URL
 
 # Load frontend themes from the themes folder
 frontend:

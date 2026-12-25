@@ -2,7 +2,7 @@
   alias: "Arrival Home"
   trigger:
     - platform: zone
-      entity_id: device_tracker.my_phone
+      entity_id: !env_var PHONE_DEVICE_TRACKER
       zone: zone.near_home
       event: enter
   action:
@@ -20,7 +20,7 @@
             - service: script.ac_on
             - delay: "00:00:03"
             - service: script.fan_speed_4
-            - service: notify.mobile_app_my_phone
+            - service: !env_var PHONE_NOTIFY_SERVICE
               data:
                 message: "Bedroom + Kitchen lights on. AC 22C fan 4 — on the way home"
       default:
@@ -33,13 +33,13 @@
         - service: script.ac_on
         - delay: "00:00:03"
         - service: script.ac_set_24
-        - service: notify.mobile_app_my_phone
+        - service: !env_var PHONE_NOTIFY_SERVICE
           data:
             message: "All lights on. AC 24C — on the way home"
     - wait_for_trigger:
         - platform: state
-          entity_id: sensor.my_phone_wi_fi_connection
-          to: "MyHomeWifi"
+          entity_id: !env_var PHONE_WIFI_SENSOR
+          to: !env_var HOME_WIFI_SSID
       timeout: "00:15:00"
       continue_on_timeout: true
     - if:
@@ -53,7 +53,7 @@
               - switch.light_switch_l2
               - switch.light_switch_l3
         - service: script.ac_off
-        - service: notify.mobile_app_my_phone
+        - service: !env_var PHONE_NOTIFY_SERVICE
           data:
             message: "No WiFi after 15 min — lights and AC turned off"
       else:
